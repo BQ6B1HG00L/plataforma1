@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#2563eb" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="AutoJobs" />
+    <link rel="manifest" href="./manifest.json" />
+    <title>Buscador de Empleos</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 0; background: #f4f7fb; color: #1f2937; }
+      .container { max-width: 1000px; margin: 0 auto; padding: 24px; }
+      .card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); margin-bottom: 16px; }
+      form { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+      input, button { padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 14px; }
+      .profile-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+      .contact-box { background: #dcfce7; border: 1px solid #86efac; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; font-weight: 600; color: #166534; }
+      button { background: #2563eb; color: white; border: none; cursor: pointer; }
+      button:hover { background: #1d4ed8; }
+      .job { border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; margin-top: 12px; }
+      .meta { color: #64748b; font-size: 13px; margin-top: 6px; }
+      .status { margin-top: 10px; font-weight: bold; color: #166534; }
+      .summary { color: #475569; font-size: 14px; margin-bottom: 10px; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="card">
+        <h1>Buscador de empleos para Lorvin Pineda</h1>
+        <p>Busca solo oportunidades activas y vigentes para alineación, llantera, suspensión, dirección y trabajo como socio operador en Venezuela, España, Estados Unidos y mercados hispanohablantes.</p>
+        <div class="profile-box">
+          <strong>Experiencia destacada:</strong><br />
+          Inició en Pneuservis, donde se formó y trabajó; luego continuó en Cauchos RPM y Cauchos ServiRuedas como alineador y encargado del balanceo.
+        </div>
+        <div class="profile-box">
+          <strong>Habilidades principales:</strong><br />
+          Alineación, llantera, suspensión, dirección, diagnóstico, mantenimiento, balanceo, servicio al cliente, trabajo en talleres, atención rápida y experiencia operativa.
+        </div>
+        <div class="contact-box">WhatsApp: 0424-9365592</div>
+        <form id="searchForm">
+          <input id="query" placeholder="Palabra clave (ej. alineación)" />
+          <input id="location" value="Venezuela" placeholder="Ubicación" />
+          <input id="email" value="lorvinpineda26@gmail.com" placeholder="Tu correo electrónico" />
+          <input id="phone" placeholder="Tu número de WhatsApp" />
+          <label style="display:flex; align-items:center; gap:8px;">
+            <input id="remoteOnly" type="checkbox" />
+            Solo remotas
+          </label>
+          <button type="submit">Buscar</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Resultados</h2>
+        <div id="results"></div>
+      </div>
+    </div>
+
+    <script>
+      const results = document.getElementById('results');
+      const form = document.getElementById('searchForm');
+      const emailInput = document.getElementById('email');
+      const phoneInput = document.getElementById('phone');
+      const jobsData = [
+        {
+          id: 'job-1',
+          title: 'Alineador / Llantero',
+          company: 'Taller Móvil Caracas',
+          location: 'Caracas, Venezuela',
+          region: 'Venezuela',
+          remote: false,
+          salary: 'Negociable',
+          description: 'Vacante activa: se requiere experiencia en alineación, llantera y diagnóstico de suspensión.',
+          skills: ['alineación', 'llantería', 'suspensión', 'dirección']
+        },
+        {
+          id: 'job-2',
+          title: 'Técnico de Suspensión y Dirección',
+          company: 'EuroAuto Madrid',
+          location: 'Madrid, España',
+          region: 'Europa',
+          remote: false,
+          salary: '€2.000-€2.600/mes',
+          description: 'Vacante activa: oportunidad para trabajar con experiencia comprobada en suspensión y dirección.',
+          skills: ['suspensión', 'dirección', 'diagnóstico']
+        },
+        {
+          id: 'job-3',
+          title: 'Socio Operador de Taller',
+          company: 'AutoCare Miami',
+          location: 'Miami, Estados Unidos',
+          region: 'Estados Unidos',
+          remote: false,
+          salary: 'A convenir',
+          description: 'Vacante activa: se busca profesional hispano con experiencia y disposición para operar taller.',
+          skills: ['operación', 'alineación', 'llantera', 'servicio']
+        }
+      ];
+
+      function filterJobs() {
+        const query = document.getElementById('query').value.trim().toLowerCase();
+        const location = document.getElementById('location').value.trim().toLowerCase();
+        const remoteOnly = document.getElementById('remoteOnly').checked;
+
+        return jobsData.filter(job => {
+          const haystack = [job.title, job.company, job.location, job.description, ...(job.skills || [])]
+            .join(' ')
+            .toLowerCase();
+          const matchesQuery = !query || haystack.includes(query);
+          const matchesLocation = !location || job.location.toLowerCase().includes(location);
+          const matchesRemote = !remoteOnly || job.remote;
+          return matchesQuery && matchesLocation && matchesRemote;
+        });
+      }
+
+      function showStatus(message) {
+        const status = document.createElement('div');
+        status.className = 'status';
+        status.textContent = message;
+        results.prepend(status);
+        window.setTimeout(() => status.remove(), 5500);
+      }
+
+      function renderJobs(jobs) {
+        results.innerHTML = '';
+
+        const summary = document.createElement('div');
+        summary.className = 'summary';
+        summary.textContent = jobs.length > 0
+          ? `Se muestran ${jobs.length} vacantes activas y vigentes.`
+          : 'No se encontraron vacantes con esos filtros.';
+        results.appendChild(summary);
+
+        if (!jobs.length) {
+          return;
+        }
+
+        const jobsMarkup = jobs.map(job => `
+          <div class="job">
+            <h3>${job.title}</h3>
+            <div>${job.company}</div>
+            <div class="meta">${job.location} · ${job.salary} · ${job.remote ? 'Remota' : 'Presencial'}</div>
+            <p>${job.description}</p>
+            <button type="button" data-job-id="${job.id}">Postularme</button>
+          </div>
+        `).join('');
+
+        results.insertAdjacentHTML('beforeend', jobsMarkup);
+      }
+
+      function applyToJob(job) {
+        const email = (emailInput.value || '').trim() || 'lorvinpineda26@gmail.com';
+        const phone = (phoneInput.value || '').trim() || '';
+        const profile = {
+          name: 'Lorvin Pineda',
+          email,
+          phone,
+          region: job.region || 'Sin región definida'
+        };
+        localStorage.setItem('lastContactLead', JSON.stringify({ job, profile, createdAt: new Date().toISOString() }));
+        showStatus(`Tu contacto quedó registrado para ${job.title} en ${job.company}. Se usará ${email} y el WhatsApp ${phone} para futuras contrataciones vigentes.`);
+      }
+
+      function loadJobs() {
+        renderJobs(filterJobs());
+      }
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        loadJobs();
+      });
+
+      results.addEventListener('click', (event) => {
+        const button = event.target.closest('button[data-job-id]');
+        if (!button) {
+          return;
+        }
+        const job = jobsData.find(item => item.id === button.getAttribute('data-job-id'));
+        if (job) {
+          applyToJob(job);
+        }
+      });
+
+      document.addEventListener('DOMContentLoaded', () => {
+        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+        loadJobs();
+      });
+    </script>
+  </body>
+</html>
