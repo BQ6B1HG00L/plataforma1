@@ -4,8 +4,7 @@ const FILES_TO_CACHE = [
   '/',
   '/index.html',
   '/manifest.json',
-  '/sw.js',
-  '/favicon.ico'
+  '/sw.js'
 ];
 
 self.addEventListener('install', (evt) => {
